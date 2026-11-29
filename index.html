@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kasa 9D</title>
+<meta name="theme-color" content="#0B3D91">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kasa 9D">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+/* VOICE: szybka, pewna kasa na stoisku – duże przyciski, zero zbędnych słów
+   IDEA: kasa fiskalna / bloczek biletowy Cinema 9D
+   PICTURE: panel sprzedaży z dużym podsumowaniem transakcji „2 × 30 zł = 60 zł”
+   COLOUR and TYPE: granat #0B3D91, żółty #F4B927, pomarańcz #FFA21A, grafit #242629; Archivo
+   LAYOUT: pasek z utargiem dnia, zakładki, jedna kolumna na telefon */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1b1c1f);--card:light-dark(#f2f4f8,#242629);--ink:light-dark(#16181c,#f3f4f6);--mut:light-dark(#5b6270,#a2a8b3);--line:light-dark(#dde1e8,#373a40);--navy:#0B3D91;--blue:#1E86E5;--yel:#F4B927;--ora:#FFA21A;--red:#d33a2c;--ok:#1f9d55}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Roboto,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:14px;min-height:48px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.top{background:var(--navy);color:#fff;padding:calc(14px + env(safe-area-inset-top)) max(4vw,14px) 12px;position:sticky;top:0;z-index:5}
+.top .row{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;max-width:720px;margin:auto}
+.brand{font-weight:800;font-size:20px;line-height:1.1}.brand small{display:block;font-weight:500;font-size:13px;opacity:.8}
+.till{text-align:right;line-height:1}.till b{font-size:clamp(28px,8vw,40px);color:var(--yel);white-space:nowrap}.till small{display:block;font-size:13px;opacity:.8;margin-top:4px}
+nav{display:flex;gap:6px;max-width:720px;margin:12px auto 0}
+nav button{flex:1;background:rgba(255,255,255,.1);color:#fff;font-weight:700;min-height:44px}
+nav button[aria-selected=true]{background:var(--yel);color:#16181c}
+main{max-width:720px;margin:auto;padding:16px max(4vw,14px) 40px}
+h2{font-size:17px;margin:20px 0 8px}
+.lbl{font-size:13px;color:var(--mut);font-weight:700;margin:14px 0 6px}
+.grid{display:grid;gap:8px}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opt{background:var(--card);border:2px solid transparent;font-weight:700;padding:10px 6px;min-height:56px}
+.opt[aria-pressed=true]{border-color:var(--navy);background:light-dark(#e3ecfb,#16305c)}
+.attr .opt{min-height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.attr .opt i{font-style:normal;font-size:12px;color:var(--mut);font-weight:500}
+.qty{display:flex;gap:8px;align-items:stretch}
+.qty .n{flex:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.qty .n .opt{min-height:52px;font-size:18px;padding:0}
+.step{display:flex;gap:6px}.step button{width:52px;background:var(--card);font-size:22px;font-weight:800}
+.price .opt{font-size:20px}
+.ticket{margin-top:18px;background:var(--yel);color:#16181c;border-radius:18px;padding:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;box-shadow:0 8px 0 -2px var(--ora)}
+.ticket .calc{font-size:15px;font-weight:700}.ticket .sum{font-size:clamp(30px,9vw,42px);font-weight:800;line-height:1;white-space:nowrap}
+.add{width:100%;margin-top:14px;background:var(--navy);color:#fff;font-size:19px;font-weight:800;min-height:60px}
+.add:disabled{opacity:.45;cursor:not-allowed}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:grid;grid-template-columns:52px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.list .t{font-weight:700;font-variant-numeric:tabular-nums}.list .d small{display:block;color:var(--mut);font-size:13px}
+.list .v{font-weight:800;white-space:nowrap;text-align:right}
+.del{background:none;color:var(--mut);min-height:44px;padding:0 8px;font-size:13px;font-weight:700}
+.del.arm{color:#fff;background:var(--red)}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:99px;background:var(--card);margin-left:4px}
+.empty{color:var(--mut);padding:18px 0}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:10px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}th{font-size:13px;color:var(--mut)}
+tfoot td{font-weight:800;border-bottom:0;font-size:18px}
+.pay{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.pay div{background:var(--card);border-radius:14px;padding:12px}.pay b{display:block;font-size:22px}
+.btn{background:var(--card);font-weight:700;padding:0 16px}
+.btn.main{background:var(--navy);color:#fff}.btn.warn{background:var(--red);color:#fff}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.actions .btn{flex:1 1 160px}
+.banner{border-radius:14px;padding:12px 14px;margin-bottom:12px;font-weight:700}
+.banner.closed{background:light-dark(#fde7e4,#4a1f1b);color:light-dark(#8a1f14,#ffc9c2)}
+.banner.info{background:var(--card);color:var(--mut);font-weight:500;font-size:14px}
+.days li{grid-template-columns:minmax(0,1fr) auto auto}
+.days button.row{all:unset;cursor:pointer;display:contents}
+input[type=month]{font:inherit;font-size:16px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:48px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#16181c;color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1}
+.who{font-size:12px;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:420px){.qty .n{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="row">
+    <div class="brand">Kasa 9D<small id="today">—</small></div>
+    <div class="till"><b id="tillSum">0 zł</b><small id="tillMeta">0 osób · 0 transakcji</small></div>
+  </div>
+  <nav role="tablist">
+    <button role="tab" data-tab="sell" aria-selected="true">Sprzedaż</button>
+    <button role="tab" data-tab="sum" aria-selected="false">Dzień</button>
+    <button role="tab" data-tab="hist" aria-selected="false">Historia</button>
+  </nav>
+</header>
+
+<main>
+<section id="sell">
+  <div id="sellBanner"></div>
+  <div class="lbl">Atrakcja</div>
+  <div class="grid g3 attr" id="attrBox"></div>
+  <div class="lbl">Ile osób</div>
+  <div class="qty">
+    <div class="n" id="qtyBox"></div>
+  </div>
+  <div class="step" style="margin-top:8px"><button id="qMinus" aria-label="Mniej osób">−</button><button id="qPlus" aria-label="Więcej osób">+</button><span id="qBig" style="align-self:center;font-weight:700;color:var(--mut)"></span></div>
+  <div class="lbl">Cena biletu</div>
+  <div class="grid g3 price" id="priceBox"></div>
+  <div class="lbl">Płatność</div>
+  <div class="grid g2" id="payBox"></div>
+  <div class="ticket"><div class="calc" id="calc">—</div><div class="sum" id="calcSum">0 zł</div></div>
+  <button class="add" id="addBtn">Zapisz sprzedaż</button>
+
+  <h2>Dzisiejsze transakcje</h2>
+  <ul class="list" id="todayList"><li class="empty" style="display:block">Ładowanie…</li></ul>
+</section>
+
+<section id="sum" hidden>
+  <div id="sumBanner"></div>
+  <div id="sumBody"></div>
+  <div class="actions">
+    <button class="btn" id="expDay">Pobierz dzień (Excel)</button>
+    <button class="btn warn" id="closeBtn">Zamknij dzień</button>
+  </div>
+  <p class="who" id="closeHint"></p>
+</section>
+
+<section id="hist" hidden>
+  <div id="histDetail"></div>
+  <h2>Zamknięte dni</h2>
+  <ul class="list days" id="dayList"><li class="empty" style="display:block">Ładowanie…</li></ul>
+  <h2>Eksport miesiąca</h2>
+  <div class="actions" style="margin-top:0"><input type="month" id="month" aria-label="Miesiąc"><button class="btn main" id="expMonth">Pobierz miesiąc (Excel)</button></div>
+  <h2>Kopia zapasowa</h2>
+  <p class="who" style="font-size:14px">Dane są zapisane tylko w tym telefonie. Rób kopię co jakiś czas – plik trafia do folderu Pobrane/Kasa9D.</p>
+  <div class="actions" style="margin-top:0"><button class="btn" id="backup">Zapisz kopię</button><button class="btn" id="restoreBtn">Wczytaj kopię</button><input type="file" id="restore" accept=".json,application/json" hidden></div>
+</section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const ATTR=[{k:'zj',n:'Zjeżdżalnia'},{k:'vr',n:'Kino VR'},{k:'9d',n:'Kino 9D'}];
+const PRICES=[25,30,40];
+const PAY=[{k:'cash',n:'Gotówka'},{k:'card',n:'Karta / BLIK'}];
+const aName=k=>(ATTR.find(a=>a.k===k)||{n:String(k)}).n;
+const pName=k=>(PAY.find(a=>a.k===k)||{n:String(k)}).n;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const zl=n=>(Math.round(n*100)/100).toLocaleString('pl-PL')+' zł';
+const pad=n=>String(n).padStart(2,'0');
+const dayKey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const hhmm=ts=>{const d=new Date(ts);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const plDate=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long'})};
+const osob=n=>n===1?'osoba':(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20))?'osoby':'osób';
+
+/* --- zapis w telefonie --- */
+const KEY='kasa9d_dane_v1';
+let data={sales:[],days:{}};
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&Array.isArray(d.sales))data={sales:d.sales,days:d.days||{}}}catch(e){}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(data));return true}catch(e){toast('BŁĄD ZAPISU – zrób kopię zapasową');return false}}
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+let st={attr:'zj',qty:1,price:30,pay:'cash'};
+try{const s=JSON.parse(localStorage.getItem('kasa9d')||'null');if(s)st={...st,...s,qty:1}}catch(e){}
+const remember=()=>{try{localStorage.setItem('kasa9d',JSON.stringify({attr:st.attr,price:st.price,pay:st.pay}))}catch(e){}};
+
+let today=dayKey(new Date()),sales=[],dayDoc=null;
+const refresh=()=>{sales=data.sales.filter(s=>s.day===today);dayDoc=data.days[today]||null};
+
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2400)}
+
+function renderPicker(){
+  $('attrBox').innerHTML=ATTR.map(a=>`<button class="opt" data-a="${a.k}" aria-pressed="${st.attr===a.k}">${a.n}<i>${sales.filter(s=>s.attr===a.k).reduce((x,s)=>x+s.qty,0)} os. dziś</i></button>`).join('');
+  $('qtyBox').innerHTML=[1,2,3,4,5,6].map(n=>`<button class="opt" data-q="${n}" aria-pressed="${st.qty===n}">${n}</button>`).join('');
+  $('qBig').textContent=st.qty>6?`Wybrano: ${st.qty} ${osob(st.qty)}`:'';
+  $('priceBox').innerHTML=PRICES.map(p=>`<button class="opt" data-p="${p}" aria-pressed="${st.price===p}">${p} zł</button>`).join('');
+  $('payBox').innerHTML=PAY.map(p=>`<button class="opt" data-y="${p.k}" aria-pressed="${st.pay===p.k}">${p.n}</button>`).join('');
+  $('calc').innerHTML=`${esc(aName(st.attr))}<br>${st.qty} ${osob(st.qty)} × ${st.price} zł · ${esc(pName(st.pay))}`;
+  $('calcSum').textContent=zl(st.qty*st.price);
+  const closed=!!(dayDoc&&dayDoc.closed);
+  $('addBtn').disabled=closed;
+  $('addBtn').textContent=closed?'Dzień zamknięty':'Zapisz sprzedaż';
+  $('sellBanner').innerHTML=closed?'<div class="banner closed">Dzisiejszy dzień jest zamknięty. Otwórz go ponownie w zakładce „Dzień”, żeby coś dopisać.</div>':'';
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.a){st.attr=b.dataset.a;remember();renderPicker()}
+  else if(b.dataset.q){st.qty=+b.dataset.q;renderPicker()}
+  else if(b.dataset.p){st.price=+b.dataset.p;remember();renderPicker()}
+  else if(b.dataset.y){st.pay=b.dataset.y;remember();renderPicker()}
+  else if(b.dataset.tab){showTab(b.dataset.tab)}
+});
+$('qMinus').onclick=()=>{st.qty=Math.max(1,st.qty-1);renderPicker()};
+$('qPlus').onclick=()=>{st.qty=Math.min(99,st.qty+1);renderPicker()};
+
+$('addBtn').onclick=()=>{
+  const now=Date.now(),d=dayKey(new Date(now));
+  if(d!==today){today=d;refresh()}
+  if(dayDoc&&dayDoc.closed){renderAll();return}
+  const rec={id:newId(),day:d,ts:now,attr:st.attr,qty:st.qty,price:st.price,total:st.qty*st.price,pay:st.pay};
+  data.sales.push(rec);
+  if(persist()){toast(`Zapisano: ${aName(rec.attr)} ${rec.qty}×${rec.price} = ${zl(rec.total)}`);st.qty=1}
+  refresh();renderAll();
+};
+
+function renderList(){
+  const L=$('todayList');
+  if(!sales.length){L.innerHTML='<li class="empty" style="display:block">Brak sprzedaży dzisiaj.</li>';return}
+  const closed=!!(dayDoc&&dayDoc.closed);
+  L.innerHTML=[...sales].sort((a,b)=>b.ts-a.ts).map(s=>`<li><span class="t">${hhmm(s.ts)}</span><span class="d">${esc(aName(s.attr))} <span class="pill">${s.pay==='card'?'karta':'gotówka'}</span><small>${Number(s.qty)} ${osob(Number(s.qty))} × ${Number(s.price)} zł</small></span><span class="v">${zl(Number(s.total))}</span>${closed?'<span></span>':`<button class="del" data-del="${esc(s.id)}">Usuń</button>`}</li>`).join('');
+}
+$('todayList').addEventListener('click',e=>{
+  const b=e.target.closest('[data-del]');if(!b)return;e.stopPropagation();
+  if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Na pewno?';setTimeout(()=>{if(b.isConnected){b.classList.remove('arm');b.textContent='Usuń'}},3000);return}
+  data.sales=data.sales.filter(s=>s.id!==b.dataset.del);persist();refresh();renderAll();toast('Usunięto transakcję');
+});
+
+function totals(list){
+  const t={by:{},cash:0,card:0,total:0,people:0,n:list.length};
+  ATTR.forEach(a=>t.by[a.k]={people:0,n:0,sum:0});
+  list.forEach(s=>{const q=Number(s.qty)||0,v=Number(s.total)||0;const b=t.by[s.attr]||(t.by[s.attr]={people:0,n:0,sum:0});b.people+=q;b.n++;b.sum+=v;t.total+=v;t.people+=q;if(s.pay==='card')t.card+=v;else t.cash+=v});
+  return t;
+}
+function summaryHTML(t,list){
+  const byPrice={};list.forEach(s=>{const k=s.attr+'|'+s.price;byPrice[k]=(byPrice[k]||0)+Number(s.qty)});
+  const rows=Object.keys(t.by).map(k=>{const b=t.by[k];const det=PRICES.map(p=>byPrice[k+'|'+p]?`${byPrice[k+'|'+p]}×${p}`:'').filter(Boolean).join(', ');return `<tr><td>${esc(aName(k))}${det?`<div class="who">${esc(det)}</div>`:''}</td><td>${b.people}</td><td>${b.n}</td><td>${zl(b.sum)}</td></tr>`}).join('');
+  return `<table><thead><tr><th>Atrakcja</th><th>Osoby</th><th>Transakcje</th><th>Utarg</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td>Razem</td><td>${t.people}</td><td>${t.n}</td><td>${zl(t.total)}</td></tr></tfoot></table>
+  <div class="pay"><div>Gotówka (do kasy)<b>${zl(t.cash)}</b></div><div>Karta / BLIK<b>${zl(t.card)}</b></div></div>`;
+}
+let armClose=false;
+function renderSum(){
+  const t=totals(sales);
+  $('tillSum').textContent=zl(t.total);$('tillMeta').textContent=`${t.people} ${osob(t.people)} · ${t.n} transakcji`;
+  $('today').textContent=plDate(today);
+  const closed=!!(dayDoc&&dayDoc.closed);
+  $('sumBanner').innerHTML=closed?`<div class="banner closed">Dzień zamknięty o ${hhmm(dayDoc.closedAt)}.</div>`:'<div class="banner info">Dzień otwarty. Sumy liczą się na bieżąco.</div>';
+  $('sumBody').innerHTML=summaryHTML(t,sales);
+  const cb=$('closeBtn');
+  if(closed){cb.textContent='Otwórz dzień ponownie';cb.className='btn'}
+  else if(!armClose){cb.textContent='Zamknij dzień';cb.className='btn warn'}
+  $('closeHint').textContent=closed?'':'Zamknięcie zapisuje podsumowanie w historii i blokuje dopisywanie sprzedaży z tego dnia.';
+}
+$('closeBtn').onclick=()=>{
+  if(dayDoc&&dayDoc.closed){data.days[today].closed=false;persist();refresh();renderAll();toast('Dzień otwarty ponownie');return}
+  if(!armClose){armClose=true;$('closeBtn').textContent='Na pewno? Kliknij ponownie';setTimeout(()=>{armClose=false;renderSum()},4000);return}
+  armClose=false;const t=totals(sales);
+  data.days[today]={date:today,closed:true,closedAt:Date.now(),total:t.total,cash:t.cash,card:t.card,people:t.people,n:t.n,by:t.by};
+  persist();refresh();renderAll();renderDays();toast('Dzień zamknięty: '+zl(t.total));
+};
+
+/* --- pliki --- */
+function saveText(name,text,mime){
+  if(window.Android&&Android.saveFile){const r=Android.saveFile(name,text,mime);toast(r==='ok'?'Zapisano w Pobrane/Kasa9D: '+name:'Nie zapisano pliku');return}
+  const url=URL.createObjectURL(new Blob([text],{type:mime}));const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+}
+function csv(list){
+  const head=['Data','Godzina','Atrakcja','Osoby','Cena','Razem','Płatność'];
+  const q=v=>{v=String(v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const rows=[...list].sort((a,b)=>a.ts-b.ts).map(s=>[s.day,hhmm(s.ts),aName(s.attr),s.qty,s.price,s.total,pName(s.pay)].map(q).join(';'));
+  const t=totals(list);
+  rows.push('',['','','RAZEM',t.people,'',t.total,''].join(';'),['','','Gotówka','','',t.cash,''].join(';'),['','','Karta / BLIK','','',t.card,''].join(';'));
+  ATTR.forEach(a=>rows.push(['','',aName(a.k),t.by[a.k].people,'',t.by[a.k].sum,''].join(';')));
+  return '﻿'+head.join(';')+'\r\n'+rows.join('\r\n');
+}
+function saveCsv(name,list){if(!list.length){toast('Brak danych do pobrania');return}saveText(name,csv(list),'text/csv')}
+$('expDay').onclick=()=>saveCsv(`kasa9d_${today}.csv`,sales);
+$('expMonth').onclick=()=>{const m=$('month').value;if(!m){toast('Wybierz miesiąc');return}saveCsv(`kasa9d_${m}.csv`,data.sales.filter(s=>String(s.day).startsWith(m+'-')))};
+$('backup').onclick=()=>saveText(`kasa9d_kopia_${dayKey(new Date())}.json`,JSON.stringify({app:'kasa9d',v:1,saved:Date.now(),...data}),'application/json');
+$('restoreBtn').onclick=()=>$('restore').click();
+$('restore').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const d=JSON.parse(r.result);if(!d||!Array.isArray(d.sales))throw 0;
+    const ids=new Set(data.sales.map(s=>s.id));let n=0;
+    d.sales.forEach(s=>{if(s&&s.id&&!ids.has(s.id)&&typeof s.day==='string'){data.sales.push({id:String(s.id),day:s.day,ts:Number(s.ts)||0,attr:String(s.attr),qty:Number(s.qty)||0,price:Number(s.price)||0,total:Number(s.total)||0,pay:s.pay==='card'?'card':'cash'});n++}});
+    Object.values(d.days||{}).forEach(x=>{if(x&&typeof x.date==='string'&&!data.days[x.date])data.days[x.date]=x});
+    persist();refresh();renderAll();renderDays();toast(`Wczytano ${n} nowych transakcji`)}catch(err){toast('To nie jest plik kopii Kasy 9D')}
+    e.target.value=''};
+  r.readAsText(f);
+};
+
+/* --- historia --- */
+function renderDays(){
+  const L=$('dayList');const days=Object.values(data.days).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  if(!days.length){L.innerHTML='<li class="empty" style="display:block">Jeszcze żaden dzień nie został zamknięty.</li>';return}
+  L.innerHTML=days.map(d=>{const t=totals(data.sales.filter(s=>s.day===d.date));return `<li data-day="${esc(d.date)}" style="cursor:pointer"><span class="d"><b>${esc(plDate(String(d.date)))}</b><small>${t.people} ${osob(t.people)} · gotówka ${zl(t.cash)} · karta ${zl(t.card)}</small></span><span class="v">${zl(t.total)}</span><span class="pill">${d.closed?'zamknięty':'otwarty'}</span></li>`}).join('');
+}
+$('dayList').addEventListener('click',e=>{
+  const li=e.target.closest('[data-day]');if(!li)return;const k=li.dataset.day;
+  const list=data.sales.filter(s=>s.day===k);
+  $('histDetail').innerHTML=`<h2 style="margin-top:4px">${esc(plDate(k))}</h2>${summaryHTML(totals(list),list)}<div class="actions"><button class="btn" id="expHist">Pobierz ten dzień (Excel)</button><button class="btn" id="hideHist">Zwiń</button></div>`;
+  $('expHist').onclick=()=>saveCsv(`kasa9d_${k}.csv`,list);$('hideHist').onclick=()=>$('histDetail').innerHTML='';
+  $('histDetail').scrollIntoView({behavior:'smooth',block:'start'});
+});
+
+function showTab(t){
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));
+  ['sell','sum','hist'].forEach(id=>$(id).hidden=id!==t);window.scrollTo(0,0);
+  if(t==='hist')renderDays();
+}
+function renderAll(){renderPicker();renderList();renderSum()}
+
+const m=new Date();$('month').value=m.getFullYear()+'-'+pad(m.getMonth()+1);
+refresh();renderAll();renderDays();
+setInterval(()=>{const d=dayKey(new Date());if(d!==today){today=d;refresh();renderAll()}},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){const d=dayKey(new Date());if(d!==today){today=d;refresh();renderAll()}}});
+}
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}</script>
+</body>
+</html>
